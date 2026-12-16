@@ -1,0 +1,135 @@
+def show_instructions():
+    # print a main menu and the commands
+    print("Welcome to Hero's Unite!!")
+    print("Collect 12 items to win the game, or be destroyed by Ismail.")
+    print("Move commands: South, North, East, West")
+    print("Add to Inventory: get ")
+
+
+rooms = {
+    'The Tavern': {'South': 'The Old Watch Tower', 'North': 'Mountain Pass'},
+
+    'Mountain Pass': {'East': 'Dwarven Caves'},
+
+    'Dwarven Caves': {'West': 'Mountain Pass', 'North': 'Dwarven Heights', 'East': "Farel's Last Stand",
+                      'South': 'Empty Storeroom', 'Item': 'Gleaming Gauntlets'},
+
+    'Dwarven Heights': {'South': 'Dwarven Caves', 'East': 'Run Off Pond', 'Item': 'Sword of Helma'},
+
+    'Empty Storeroom': {'North': 'Dwarven Caves', 'East': 'Abandoned Mines'},
+
+    'Run Off Pond': {'South': "Farel's Last Stand", 'East': 'Alders Fortress', 'West': 'Dwarven Heights',
+                     'Item': "Stone engraved with Ismail's true name"},
+
+    "Farel's Last Stand": {'North': 'Run Off Pond', 'East': 'Secret Tunnels', 'South': 'Abandoned Mines',
+                           'West': 'Dwarven Caves', 'Item': 'Farel'},
+
+    'Abandoned Mines': {'North': "Farel's Last Stand", 'East': 'Abyss', 'West': 'Empty Storeroom',
+                        'Item': 'Figurine of Moonstone'},
+
+    'Secret Tunnels': {'West': "Farel's Last Stand", 'South': 'Abyss', 'Item': "Ismail's Plan"},
+
+    'Abyss': {'North': 'Secret Tunnels', 'East': 'The Great Plains of Usmia', 'West': 'Abandoned Mines'},
+
+    'Alders Fortress': {'East': "River's Run", 'South': 'Secret Escape', 'West': 'Run Off Pond',
+                        'Item': 'Alders Bow'},
+
+    'Secret Escape': {'North': 'Alders Fortress', 'South': 'The Great Plains of Usmia', 'Item': 'Beralda'},
+
+    'The Great Plains of Usmia': {'North': 'Secret Escape', 'South': "Ismail's Mountain", 'West': 'Abyss',
+                                  'Item': 'Shield of Truth'},
+
+    "River's Run": {'East': 'Forest of Ravens', 'West': 'Alders Fortress',
+                    'Item': 'Incantation For stone found at Run off Pond'},
+
+    'Forest of Ravens': {'South': 'Ravens Derge', 'West': "River's Run", 'Item': 'Battle helm'},
+
+    'Ravens Derge': {'North': 'Forest of Ravens', 'Item': 'Raven Prince'},
+
+    "Ismail's Mountain": {'North': 'The Great Plains of Usmia', 'South': 'Plains of Uther', 'Villain': 'Ismail'},
+
+    'The Old Watch Tower': {'East': 'Brimstone Wood'},
+
+    'Brimstone Wood': {'North': 'Firewater Lake', 'East': "Ivalda's Forde", 'South': 'Broken Oak Pass',
+                       'West': 'The Old Watch Tower', 'Item': 'Arelwin'},
+
+    'Broken Oak Pass': {'North': 'Brimstone Wood', 'East': 'Field of Shvalda', 'Item': 'Chairos Horn'},
+
+    'Firewater Lake': {'North': 'Water Fall Hollow', 'East': 'Briar Patch Flats', 'South': 'Brimstone Wood',
+                       'Item': 'Fairies Sword'},
+
+    'Water Fall Hollow': {'East': 'Silver River', 'South': 'Firewater Lake'},
+
+    'Silver River': {'South': 'Briar Patch Flats', 'West': 'Water Fall Hollow', 'Item': "Item's Call"},
+
+    'Briar Patch Flats': {'North': 'Silver River', 'East': "King's Retreat", 'South': "Ivalda's Forde",
+                          'West': 'Firewater lake'},
+
+    "Ivalda's Forde": {'North': 'Briar Patch Flats', 'East': 'Halfars End', 'South': 'Field of Shvalda',
+                       'West': 'Brimstone Wood', 'Item': 'Bronze Sphere'},
+
+    'Field of Shvalda': {'North': "Ivalda's Forde", 'East': 'The Forgotten City', 'West': 'Broken Oak Pass',
+                         'Item': 'The Forgotten Shield'},
+
+    "King's Retreat": {'East': 'Plains of Uther', 'South': 'Halfars End', 'West': 'Briar Patch Flats',
+                       'Item': 'Brazen Gauntlets'},
+
+    'Halfars End': {'North': "King's Retreat", 'West': "Ivalda's Forde", 'Item': 'Galdrian'},
+
+    'The Forgotten City': {'North': 'Plains of Uther', 'West': 'Field Of Shvalda', 'Item': 'Shadows Bane'},
+
+    'Plains of Uther': {'North': "Ismail's Mountain", 'East': "Item's Sanctuary", 'South': 'The Forgotten City',
+                        'West': "King's Retreat", 'Item': 'How to capture Ismail in Bronze Sphere'},
+
+    "Item's Sanctuary": {'North': 'Tomb of Ages', 'West': 'Plain of Uther', 'Item': 'Messiema'},
+
+    'Tomb of Ages': {'South': "Item's Sanctuary", 'Item': 'Heralds Helm'},
+
+}
+
+show_instructions()
+
+location = 'The Tavern'  # set the starting room
+
+direction = ''  # no direction yet
+
+inventory = []
+
+# game loop:
+while True:
+    if location == "Ismail's Mountain":
+        if len(inventory) < 12:
+            print('You have encountered Ismail before gathering everything required to defeat him. You lose the game!')
+        else:
+            print("You and the Hero's have united and you have won the game!!!")
+        break
+
+    elif len(inventory) == 12:
+        print("You and the Hero's have united and you have won the game!!!")
+        break
+
+    else:
+
+        print('\nYou are in the', location)
+
+        print('Inventory', inventory)
+
+        possible_moves = rooms[location].keys()
+        print('Possible moves: ', *possible_moves)
+
+        direction = input('Move which direction? ').strip().lower()
+        direction = direction.capitalize()
+        print('You entered: ', direction)
+
+        if direction in ["North", "South", "East", "West"]:
+            if direction in rooms[location].keys():
+                location = rooms[location][direction]
+            else:
+                print('Move is invalid')
+        elif direction == "Get":
+            if 'Item' in rooms[location] and rooms[location]['Item'] not in inventory:
+                inventory.append(rooms[location]['Item'])
+            else:
+                print('You can not get an item')
+        else:
+            print('Invalid input')
