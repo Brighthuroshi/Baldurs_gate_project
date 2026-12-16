@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11130f">
+  <title>Hero's Unite</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Georgia, "Times New Roman", serif;
+      background: #11130f;
+      color: #eee8d7;
+      font-synthesis: none;
+      --panel: #1b1e18;
+      --panel-light: #24281f;
+      --border: #414536;
+      --muted: #b6b39f;
+      --gold: #d6b66f;
+      --green: #a9bd84;
+      --red: #df8d79;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 50% -20%, #3b3926 0, transparent 56%),
+        #11130f;
+    }
+
+    button { font: inherit; }
+
+    .shell {
+      width: min(1050px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 48px 0 56px;
+    }
+
+    header { margin-bottom: 28px; }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--gold);
+      font: 700 0.75rem/1.2 system-ui, sans-serif;
+      letter-spacing: 0.17em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      color: #f3e8c9;
+      font-size: clamp(2.4rem, 8vw, 4rem);
+      font-weight: 500;
+      letter-spacing: -0.04em;
+    }
+
+    .intro {
+      max-width: 630px;
+      margin: 12px 0 0;
+      color: var(--muted);
+      font: 1rem/1.6 system-ui, sans-serif;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(250px, 0.85fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: linear-gradient(145deg, #20231c, var(--panel) 62%);
+      box-shadow: 0 18px 50px #0005;
+    }
+
+    .adventure { padding: clamp(20px, 4vw, 34px); }
+
+    .room-label, .section-label {
+      margin: 0;
+      color: var(--muted);
+      font: 700 0.72rem/1.3 system-ui, sans-serif;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+    }
+
+    h2 {
+      margin: 9px 0 10px;
+      color: #f2e7c8;
+      font-size: clamp(1.7rem, 5vw, 2.4rem);
+      font-weight: 500;
+      line-height: 1.15;
+    }
+
+    .room-copy {
+      min-height: 48px;
+      margin: 0 0 26px;
+      color: var(--muted);
+      font: 0.96rem/1.6 system-ui, sans-serif;
+    }
+
+    .item-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 0 0 26px;
+      padding: 16px;
+      border: 1px solid #625638;
+      border-radius: 9px;
+      background: #292719;
+    }
+
+    .item-card[hidden] { display: none; }
+
+    .item-name { display: block; margin-top: 5px; color: #f3dda2; }
+
+    .button {
+      min-height: 44px;
+      padding: 10px 15px;
+      border: 1px solid #625f4d;
+      border-radius: 7px;
+      background: #292d24;
+      color: #eee8d7;
+      cursor: pointer;
+      font: 700 0.9rem/1.2 system-ui, sans-serif;
+      transition: border-color 120ms ease, background 120ms ease, transform 120ms ease;
+    }
+
+    .button:hover:not(:disabled) {
+      transform: translateY(-1px);
+      border-color: var(--gold);
+      background: #333528;
+    }
+
+    .button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+    .button:disabled { cursor: not-allowed; opacity: 0.38; }
+
+    .button-primary {
+      flex: 0 0 auto;
+      border-color: #9c824d;
+      background: #554525;
+      color: #fff0c8;
+    }
+
+    .directions {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(72px, 1fr));
+      grid-template-areas:
+        ". north ."
+        "west . east"
+        ". south .";
+      gap: 9px;
+      max-width: 360px;
+      margin: 0 auto;
+    }
+
+    .direction[data-direction="North"] { grid-area: north; }
+    .direction[data-direction="South"] { grid-area: south; }
+    .direction[data-direction="East"] { grid-area: east; }
+    .direction[data-direction="West"] { grid-area: west; }
+
+    .direction span {
+      display: block;
+      margin-bottom: 2px;
+      color: var(--gold);
+      font-size: 1.15rem;
+    }
+
+    .direction small {
+      display: block;
+      font: 0.7rem/1.2 system-ui, sans-serif;
+    }
+
+    .sidebar { display: grid; gap: 18px; }
+    .sidebar .panel { padding: 22px; }
+
+    .progress-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 14px 0 9px;
+      font: 700 0.88rem/1.3 system-ui, sans-serif;
+    }
+
+    .progress-row span:last-child { color: var(--gold); }
+
+    progress {
+      width: 100%;
+      height: 8px;
+      overflow: hidden;
+      border: 0;
+      border-radius: 99px;
+      background: #35382e;
+    }
+
+    progress::-webkit-progress-bar { background: #35382e; }
+    progress::-webkit-progress-value { border-radius: 99px; background: var(--green); }
+    progress::-moz-progress-bar { border-radius: 99px; background: var(--green); }
+
+    .inventory {
+      display: grid;
+      gap: 8px;
+      margin: 17px 0 0;
+      padding: 0;
+      list-style: none;
+      font: 0.88rem/1.45 system-ui, sans-serif;
+    }
+
+    .inventory li {
+      padding: 9px 10px;
+      border: 1px solid #363a30;
+      border-radius: 6px;
+      color: #e5dfcd;
+      overflow-wrap: anywhere;
+    }
+
+    .empty { color: var(--muted) !important; font-style: italic; }
+
+    .status {
+      margin: 22px 0 0;
+      padding: 13px 15px;
+      border-left: 3px solid var(--gold);
+      border-radius: 0 6px 6px 0;
+      background: #28271d;
+      color: #e9dfc5;
+      font: 0.9rem/1.5 system-ui, sans-serif;
+    }
+
+    .status[data-state="won"] { border-color: var(--green); background: #202a1d; }
+    .status[data-state="lost"] { border-color: var(--red); background: #2c201d; }
+
+    .help, .reset-wrap { margin-top: 18px; }
+    .help { color: var(--muted); font: 0.82rem/1.55 system-ui, sans-serif; }
+    .reset-wrap { display: flex; justify-content: flex-end; }
+    .reset { color: #d8c99e; }
+
+    @media (max-width: 720px) {
+      .shell { padding-top: 30px; }
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <p class="eyebrow">A small fantasy adventure</p>
+      <h1>Hero's Unite</h1>
+      <p class="intro">Explore the realm, gather 12 items, and avoid Ismail until you are ready. Choose a direction to travel or collect an item from the room.</p>
+    </header>
+
+    <div class="layout">
+      <section class="panel adventure" aria-labelledby="room-name">
+        <p class="room-label">Current location</p>
+        <h2 id="room-name"></h2>
+        <p class="room-copy" id="room-copy"></p>
+
+        <div class="item-card" id="item-card" hidden>
+          <div>
+            <p class="section-label">Found here</p>
+            <strong class="item-name" id="room-item"></strong>
+          </div>
+          <button class="button button-primary" id="get-item" type="button">Collect item</button>
+        </div>
+
+        <p class="section-label" style="text-align:center; margin-bottom:12px">Travel</p>
+        <div class="directions" aria-label="Available directions">
+          <button class="button direction" data-direction="North" type="button"><span aria-hidden="true">↑</span><small>North</small></button>
+          <button class="button direction" data-direction="West" type="button"><span aria-hidden="true">←</span><small>West</small></button>
+          <button class="button direction" data-direction="East" type="button"><span aria-hidden="true">→</span><small>East</small></button>
+          <button class="button direction" data-direction="South" type="button"><span aria-hidden="true">↓</span><small>South</small></button>
+        </div>
+
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+        <p class="help">Keyboard: use the arrow keys or W, A, S, D to travel. You can also use the buttons.</p>
+        <div class="reset-wrap"><button class="button reset" id="new-game" type="button">Start a new game</button></div>
+      </section>
+
+      <aside class="sidebar">
+        <section class="panel" aria-labelledby="inventory-title">
+          <p class="section-label">Quest</p>
+          <h2 id="inventory-title" style="font-size:1.5rem">Gather the artifacts</h2>
+          <div class="progress-row"><span>Items collected</span><span id="item-count">0 / 12</span></div>
+          <progress id="item-progress" max="12" value="0" aria-label="Items collected"></progress>
+          <ul class="inventory" id="inventory"></ul>
+        </section>
+        <section class="panel">
+          <p class="section-label">Your objective</p>
+          <p class="help">Collect 12 items to unite the heroes. Ismail waits at Ismail's Mountain; reaching him too early ends the adventure.</p>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    "use strict";
+
+    const rooms = {
+      "The Tavern": { South: "The Old Watch Tower", North: "Mountain Pass" },
+      "Mountain Pass": { East: "Dwarven Caves" },
+      "Dwarven Caves": { West: "Mountain Pass", North: "Dwarven Heights", East: "Farel's Last Stand", South: "Empty Storeroom", Item: "Gleaming Gauntlets" },
+      "Dwarven Heights": { South: "Dwarven Caves", East: "Run Off Pond", Item: "Sword of Helma" },
+      "Empty Storeroom": { North: "Dwarven Caves", East: "Abandoned Mines" },
+      "Run Off Pond": { South: "Farel's Last Stand", East: "Alders Fortress", West: "Dwarven Heights", Item: "Stone engraved with Ismail's true name" },
+      "Farel's Last Stand": { North: "Run Off Pond", East: "Secret Tunnels", South: "Abandoned Mines", West: "Dwarven Caves", Item: "Farel" },
+      "Abandoned Mines": { North: "Farel's Last Stand", East: "Abyss", West: "Empty Storeroom", Item: "Figurine of Moonstone" },
+      "Secret Tunnels": { West: "Farel's Last Stand", South: "Abyss", Item: "Ismail's Plan" },
+      "Abyss": { North: "Secret Tunnels", East: "The Great Plains of Usmia", West: "Abandoned Mines" },
+      "Alders Fortress": { East: "River's Run", South: "Secret Escape", West: "Run Off Pond", Item: "Alders Bow" },
+      "Secret Escape": { North: "Alders Fortress", South: "The Great Plains of Usmia", Item: "Beralda" },
+      "The Great Plains of Usmia": { North: "Secret Escape", South: "Ismail's Mountain", West: "Abyss", Item: "Shield of Truth" },
+      "River's Run": { East: "Forest of Ravens", West: "Alders Fortress", Item: "Incantation For stone found at Run off Pond" },
+      "Forest of Ravens": { South: "Ravens Derge", West: "River's Run", Item: "Battle helm" },
+      "Ravens Derge": { North: "Forest of Ravens", Item: "Raven Prince" },
+      "Ismail's Mountain": { North: "The Great Plains of Usmia", South: "Plains of Uther", Villain: "Ismail" },
+      "The Old Watch Tower": { East: "Brimstone Wood" },
+      "Brimstone Wood": { North: "Firewater Lake", East: "Ivalda's Forde", South: "Broken Oak Pass", West: "The Old Watch Tower", Item: "Arelwin" },
+      "Broken Oak Pass": { North: "Brimstone Wood", East: "Field of Shvalda", Item: "Chairos Horn" },
+      "Firewater Lake": { North: "Water Fall Hollow", East: "Briar Patch Flats", South: "Brimstone Wood", Item: "Fairies Sword" },
+      "Water Fall Hollow": { East: "Silver River", South: "Firewater Lake" },
+      "Silver River": { South: "Briar Patch Flats", West: "Water Fall Hollow", Item: "Item's Call" },
+      "Briar Patch Flats": { North: "Silver River", East: "King's Retreat", South: "Ivalda's Forde", West: "Firewater Lake" },
+      "Ivalda's Forde": { North: "Briar Patch Flats", East: "Halfars End", South: "Field of Shvalda", West: "Brimstone Wood", Item: "Bronze Sphere" },
+      "Field of Shvalda": { North: "Ivalda's Forde", East: "The Forgotten City", West: "Broken Oak Pass", Item: "The Forgotten Shield" },
+      "King's Retreat": { East: "Plains of Uther", South: "Halfars End", West: "Briar Patch Flats", Item: "Brazen Gauntlets" },
+      "Halfars End": { North: "King's Retreat", West: "Ivalda's Forde", Item: "Galdrian" },
+      "The Forgotten City": { North: "Plains of Uther", West: "Field of Shvalda", Item: "Shadows Bane" },
+      "Plains of Uther": { North: "Ismail's Mountain", East: "Item's Sanctuary", South: "The Forgotten City", West: "King's Retreat", Item: "How to capture Ismail in Bronze Sphere" },
+      "Item's Sanctuary": { North: "Tomb of Ages", West: "Plains of Uther", Item: "Messiema" },
+      "Tomb of Ages": { South: "Item's Sanctuary", Item: "Heralds Helm" }
+    };
+
+    const targetItems = 12;
+    const directions = {
+      North: { label: "North", keys: ["ArrowUp", "w"] },
+      South: { label: "South", keys: ["ArrowDown", "s"] },
+      East: { label: "East", keys: ["ArrowRight", "d"] },
+      West: { label: "West", keys: ["ArrowLeft", "a"] }
+    };
+    const state = { location: "The Tavern", inventory: [], ended: false };
+    const roomName = document.getElementById("room-name");
+    const roomCopy = document.getElementById("room-copy");
+    const itemCard = document.getElementById("item-card");
+    const roomItem = document.getElementById("room-item");
+    const inventoryList = document.getElementById("inventory");
+    const itemCount = document.getElementById("item-count");
+    const itemProgress = document.getElementById("item-progress");
+    const status = document.getElementById("status");
+
+    function render(message, result) {
+      const room = rooms[state.location];
+      roomName.textContent = state.location;
+      roomCopy.textContent = state.location === "The Tavern"
+        ? "Your journey begins here. Two roads lead out into the realm."
+        : state.location === "Ismail's Mountain"
+          ? "The mountain is silent except for Ismail's footsteps."
+          : "Look around, gather what you find, and choose your next path.";
+
+      const itemAvailable = room.Item && !state.inventory.includes(room.Item) && !state.ended;
+      itemCard.hidden = !itemAvailable;
+      if (itemAvailable) roomItem.textContent = room.Item;
+
+      document.querySelectorAll(".direction").forEach((button) => {
+        button.disabled = state.ended || !room[button.dataset.direction];
+      });
+
+      itemCount.textContent = `${state.inventory.length} / ${targetItems}`;
+      itemProgress.value = Math.min(state.inventory.length, targetItems);
+      inventoryList.replaceChildren();
+      if (state.inventory.length === 0) {
+        const empty = document.createElement("li");
+        empty.className = "empty";
+        empty.textContent = "No items collected yet.";
+        inventoryList.append(empty);
+      } else {
+        state.inventory.forEach((item) => {
+          const entry = document.createElement("li");
+          entry.textContent = item;
+          inventoryList.append(entry);
+        });
+      }
+
+      status.textContent = message || "Choose an open direction to continue.";
+      status.dataset.state = result || "";
+      document.getElementById("get-item").disabled = state.ended;
+    }
+
+    function move(direction) {
+      if (state.ended) return;
+      const destination = rooms[state.location][direction];
+      if (!destination) return;
+      state.location = destination;
+
+      if (state.location === "Ismail's Mountain") {
+        state.ended = true;
+        if (state.inventory.length < targetItems) {
+          render("Ismail catches you before you are ready. The heroes are defeated.", "lost");
+        } else {
+          render("With all 12 items gathered, you and the heroes defeat Ismail. Victory!", "won");
+        }
+        return;
+      }
+      render(`You travel ${direction.toLowerCase()} to ${state.location}.`);
+    }
+
+    document.querySelectorAll(".direction").forEach((button) => {
+      button.addEventListener("click", () => move(button.dataset.direction));
+    });
+
+    document.getElementById("get-item").addEventListener("click", () => {
+      const item = rooms[state.location].Item;
+      if (state.ended || !item || state.inventory.includes(item)) return;
+      state.inventory.push(item);
+      if (state.inventory.length >= targetItems) {
+        state.ended = true;
+        render("You gathered 12 items and united the heroes. Victory!", "won");
+      } else {
+        render(`${item} added to your inventory.`);
+      }
+    });
+
+    document.getElementById("new-game").addEventListener("click", () => {
+      state.location = "The Tavern";
+      state.inventory = [];
+      state.ended = false;
+      render("A new adventure begins in The Tavern.");
+    });
+
+    document.addEventListener("keydown", (event) => {
+      const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+      const activeElement = document.activeElement;
+      if (activeElement && activeElement.matches("button, input, textarea, select")) return;
+      for (const [direction, binding] of Object.entries(directions)) {
+        if (binding.keys.includes(key)) {
+          event.preventDefault();
+          move(direction);
+          return;
+        }
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
